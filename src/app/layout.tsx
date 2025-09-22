@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,9 +26,29 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gradient-to-b from-white to-emerald-50 text-slate-900`}
       >
+        <header className="border-b border-color surface-bg/80 backdrop-blur sticky top-0 z-40">
+          <div className="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-8 w-8 rounded-full bg-emerald-600" />
+              <span className="font-semibold text-emerald-800">Econos</span>
+            </div>
+            <nav className="flex items-center gap-6 text-sm">
+              <a href="/" className="hover:text-emerald-700">Acasă</a>
+              <a href="/wizard" className="hover:text-emerald-700">Calculator</a>
+              <a href="#metodologie" className="hover:text-emerald-700">Metodologie</a>
+              <ThemeToggle />
+            </nav>
+          </div>
+        </header>
         {children}
+        <footer className="mt-16 border-t border-color surface-bg">
+          <div className="mx-auto max-w-6xl px-6 py-6 text-sm text-gray-600 flex items-center justify-between">
+            <p>© {new Date().getFullYear()} Econos Demo</p>
+            <p>GHG Protocol · IPCC · Trasabilitate</p>
+          </div>
+        </footer>
       </body>
     </html>
   );
