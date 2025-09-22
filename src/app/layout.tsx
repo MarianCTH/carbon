@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 
 const geistSans = Geist({
@@ -35,8 +36,8 @@ export default function RootLayout({
               <span className="font-semibold text-emerald-800">Econos</span>
             </div>
             <nav className="flex items-center gap-6 text-sm">
-              <a href="/" className="hover:text-emerald-700">Acasă</a>
-              <a href="/wizard" className="hover:text-emerald-700">Calculator</a>
+              <Link href="/" className="hover:text-emerald-700">Acasă</Link>
+              <Link href="/wizard" className="hover:text-emerald-700">Calculator</Link>
               <a href="#metodologie" className="hover:text-emerald-700">Metodologie</a>
               <ThemeToggle />
             </nav>

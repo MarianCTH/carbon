@@ -74,7 +74,7 @@ export function computeEmissions(s: Scenario): EmissionsBreakdown {
   // Soil sequestration from practices (negative emissions)
   const sequestrationT = (s.land.coverCropsHa ?? 0) * (s.factors.soil_sequestration_tCO2e_per_ha ?? 0);
 
-  let scope1 = scope1Fuels + scope1N + Math.min(0, sequestrationT); // sequestration is negative in scope1 category
+  const scope1 = scope1Fuels + scope1N + Math.min(0, sequestrationT); // sequestration is negative in scope1 category
   const scope3 = 0; // not used in MVP
 
   const total = scope1 + scope2 + scope3;

@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { defaultFactors, computeEmissions, compareScenarios, type Scenario, type Tillage } from "@/lib/calc";
+import { defaultFactors, compareScenarios, type Scenario, type Tillage } from "@/lib/calc";
 import { BarChart } from "@/components/BarChart";
 import { useEffect, useRef, useState } from "react";
 import { load, save } from "@/lib/storage";
@@ -30,7 +30,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 export default function WizardPage() {
-  const { register, handleSubmit, watch, reset } = useForm<FormValues>({
+  const { register, handleSubmit, watch } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: load<FormValues>("econos-demo-form", {
       name: "Fermă demo",
