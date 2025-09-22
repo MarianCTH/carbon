@@ -1,5 +1,5 @@
 "use client";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
@@ -31,7 +31,7 @@ type FormValues = z.infer<typeof schema>;
 
 export default function WizardPage() {
   const { register, handleSubmit, watch } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as Resolver<FormValues>,
     defaultValues: load<FormValues>("econos-demo-form", {
       name: "Fermă demo",
       country: "RO",
