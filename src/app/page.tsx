@@ -5,7 +5,7 @@ export default function Home() {
     <main>
       <section className="mx-auto max-w-6xl px-6 py-16 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
         <div>
-          <h1 className="text-4xl md:text-5xl font-bold text-emerald-800">Generarea rapidă a certificatelor de carbon</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-emerald-800">AgriCarbon – generarea rapidă a certificatelor de carbon</h1>
           <p className="mt-4 text-lg text-slate-700">Calculează amprenta, simulează scenarii și estimează veniturile din certificate – conform GHG Protocol și IPCC.</p>
           <div className="mt-6 flex gap-3">
             <Link className="rounded bg-emerald-600 px-5 py-3 text-white hover:bg-emerald-700 shadow" href="/wizard">Începe diagnosticul</Link>

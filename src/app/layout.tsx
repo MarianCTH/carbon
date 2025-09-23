@@ -33,7 +33,7 @@ export default function RootLayout({
           <div className="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="inline-block h-8 w-8 rounded-full bg-emerald-600" />
-              <span className="font-semibold text-emerald-800">Econos</span>
+              <span className="font-semibold text-emerald-800">AgriCarbon</span>
             </div>
             <nav className="flex items-center gap-6 text-sm">
               <Link href="/" className="hover:text-emerald-700">Acasă</Link>

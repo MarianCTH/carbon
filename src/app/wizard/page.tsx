@@ -3,7 +3,7 @@ import { useForm, type Resolver } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { defaultFactors, compareScenarios, type Scenario, type Tillage } from "@/lib/calc";
+import { defaultFactors, compareScenarios, type Scenario, type Tillage, type Parcel } from "@/lib/calc";
 import { BarChart } from "@/components/BarChart";
 import { useEffect, useRef, useState } from "react";
 import { load, save } from "@/lib/storage";
@@ -73,6 +73,7 @@ export default function WizardPage() {
       },
       agri: { fertilizerN_Kg: v.fertilizerN_Kg },
       land: { tillage: v.tillage as Tillage, coverCropsHa: v.coverCropsHa },
+      parcels: [],
       factors,
       pricePerTonneEUR: v.pricePerTonneEUR,
     };
@@ -90,6 +91,7 @@ export default function WizardPage() {
       },
       agri: { fertilizerN_Kg: v.fertilizerN_Kg * (1 - v.project_reductionN_pct / 100) },
       land: { tillage: v.project_tillage as Tillage, coverCropsHa: v.project_coverCropsHa },
+      parcels: [],
       factors,
       pricePerTonneEUR: v.pricePerTonneEUR,
     };

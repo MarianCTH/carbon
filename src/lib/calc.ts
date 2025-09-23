@@ -26,6 +26,21 @@ export interface LandManagement {
   irrigationM3?: number;
 }
 
+export interface Parcel {
+  name: string;
+  areaHa: number;
+  tillage: Tillage;
+  fertilizerN_Kg: number;
+  fertilizerP2O5_Kg?: number;
+  fertilizerK2O_Kg?: number;
+  pesticidesKg?: number;
+  coverCropsHa?: number;
+  irrigationM3?: number;
+  soilType?: string;
+  previousUse?: string;
+  importSharePct?: number; // 0..100 for inputs, informational in MVP
+}
+
 export interface EmissionFactors {
   electricity_kgCO2e_per_kWh: number;
   fuel_kgCO2e_per_L: Record<FuelType, number>;
@@ -39,6 +54,7 @@ export interface Scenario {
   energy: EnergyInputs;
   agri: AgriInputs;
   land: LandManagement;
+  parcels?: Parcel[]; // optional parcel-level inputs; if present, overrides agri/land for N and cover crops aggregation
   factors: EmissionFactors;
   pricePerTonneEUR: number;
 }
@@ -66,13 +82,19 @@ export function computeEmissions(s: Scenario): EmissionsBreakdown {
   }, 0);
   const scope1Fuels = fuelsKgCO2e / 1000;
 
-  // Scope 1: N2O from nitrogen fertilizer
-  const scope1N = (s.agri.fertilizerN_Kg * s.factors.n2o_kgCO2e_per_kgN) / 1000;
+  // Scope 1: N2O from nitrogen fertilizer (aggregate parcels if provided)
+  const totalN_Kg = (s.parcels && s.parcels.length > 0)
+    ? s.parcels.reduce((sum, p) => sum + (p.fertilizerN_Kg || 0), 0)
+    : s.agri.fertilizerN_Kg;
+  const scope1N = (totalN_Kg * s.factors.n2o_kgCO2e_per_kgN) / 1000;
 
   // Optional irrigation electricity/diesel could be added; keep MVP simple
 
-  // Soil sequestration from practices (negative emissions)
-  const sequestrationT = (s.land.coverCropsHa ?? 0) * (s.factors.soil_sequestration_tCO2e_per_ha ?? 0);
+  // Soil sequestration from cover crops (aggregate parcels if provided)
+  const coverHa = (s.parcels && s.parcels.length > 0)
+    ? s.parcels.reduce((sum, p) => sum + (p.coverCropsHa || 0), 0)
+    : (s.land.coverCropsHa ?? 0);
+  const sequestrationT = coverHa * (s.factors.soil_sequestration_tCO2e_per_ha ?? 0);
 
   const scope1 = scope1Fuels + scope1N + Math.min(0, sequestrationT); // sequestration is negative in scope1 category
   const scope3 = 0; // not used in MVP
