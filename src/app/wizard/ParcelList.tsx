@@ -1,0 +1,79 @@
+"use client";
+import { useFieldArray, useFormContext } from "react-hook-form";
+
+export default function ParcelList() {
+	const { control, register } = useFormContext();
+	const { fields, append, remove } = useFieldArray({ name: "parcels", control });
+
+	return (
+		<div className="mt-8">
+			<div className="flex items-center justify-between">
+				<h3 className="text-lg font-semibold">Parcele</h3>
+				<button type="button" onClick={() => append({ name: "Parcela nouă", areaHa: 0, tillage: "plough", fertilizerN_Kg: 0, coverCropsHa: 0 })} className="rounded bg-emerald-600 px-3 py-1.5 text-white text-sm hover:bg-emerald-700">Adaugă parcelă</button>
+			</div>
+			<div className="mt-4 space-y-4">
+				{fields.map((f, idx) => (
+					<div key={f.id} className="border border-color rounded-lg p-4">
+						<div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+							<div>
+								<label className="block text-sm">Nume parcelă</label>
+								<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.name` as const)} />
+							</div>
+							<div>
+								<label className="block text-sm">Suprafață (ha)</label>
+								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.areaHa` as const, { valueAsNumber: true })} />
+							</div>
+							<div>
+								<label className="block text-sm">Lucrare sol</label>
+								<select className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.tillage` as const)}>
+									<option value="plough">Arat</option>
+									<option value="min_till">Min-till</option>
+									<option value="no_till">No-till</option>
+								</select>
+							</div>
+							<div>
+								<label className="block text-sm">Îngrășăminte N (kg)</label>
+								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.fertilizerN_Kg` as const, { valueAsNumber: true })} />
+							</div>
+							<div>
+								<label className="block text-sm">P2O5 (kg)</label>
+								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.fertilizerP2O5_Kg` as const, { valueAsNumber: true })} />
+							</div>
+							<div>
+								<label className="block text-sm">K2O (kg)</label>
+								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.fertilizerK2O_Kg` as const, { valueAsNumber: true })} />
+							</div>
+							<div>
+								<label className="block text-sm">Pesticide (kg)</label>
+								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.pesticidesKg` as const, { valueAsNumber: true })} />
+							</div>
+							<div>
+								<label className="block text-sm">Cover crops (ha)</label>
+								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.coverCropsHa` as const, { valueAsNumber: true })} />
+							</div>
+							<div>
+								<label className="block text-sm">Irigare (m³)</label>
+								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.irrigationM3` as const, { valueAsNumber: true })} />
+							</div>
+							<div>
+								<label className="block text-sm">Tip sol</label>
+								<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.soilType` as const)} />
+							</div>
+							<div>
+								<label className="block text-sm">Utilizare precedentă</label>
+								<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.previousUse` as const)} />
+							</div>
+							<div>
+								<label className="block text-sm">% import inputuri</label>
+								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.importSharePct` as const, { valueAsNumber: true })} />
+							</div>
+						</div>
+						<div className="mt-3 flex justify-end">
+							<button type="button" onClick={() => remove(idx)} className="text-sm text-red-600 hover:underline">Șterge</button>
+						</div>
+					</div>
+				))}
+			</div>
+		</div>
+	);
+}
