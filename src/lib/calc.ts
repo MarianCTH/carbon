@@ -34,6 +34,11 @@ export interface Parcel {
   fertilizerP2O5_Kg?: number;
   fertilizerK2O_Kg?: number;
   pesticidesKg?: number;
+  pesticideType?: string; // erbicid/fungicid/insecticid etc.
+  pesticideDosePerHa?: number; // kg sau L per ha
+  pesticideApplicationsPerSeason?: number; // frecvență (număr tratamente)
+  seedType?: string; // semințe/material săditor
+  seedRateKgPerHa?: number; // densitate semănat (kg/ha)
   coverCropsHa?: number;
   irrigationM3?: number;
   soilType?: string;

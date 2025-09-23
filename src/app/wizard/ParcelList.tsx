@@ -44,9 +44,29 @@ export default function ParcelList() {
 								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.fertilizerK2O_Kg` as const, { valueAsNumber: true })} />
 							</div>
 							<div>
-								<label className="block text-sm">Pesticide (kg)</label>
-								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.pesticidesKg` as const, { valueAsNumber: true })} />
+							<label className="block text-sm">Pesticide (kg)</label>
+							<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.pesticidesKg` as const, { valueAsNumber: true })} />
 							</div>
+						<div>
+							<label className="block text-sm">Tip pesticid</label>
+							<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.pesticideType` as const)} />
+						</div>
+						<div>
+							<label className="block text-sm">Doză/ha (kg sau L)</label>
+							<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.pesticideDosePerHa` as const, { valueAsNumber: true })} />
+						</div>
+						<div>
+							<label className="block text-sm">Frecvență (aplicări/sezon)</label>
+							<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.pesticideApplicationsPerSeason` as const, { valueAsNumber: true })} />
+						</div>
+						<div>
+							<label className="block text-sm">Tip sămânță/material</label>
+							<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.seedType` as const)} />
+						</div>
+						<div>
+							<label className="block text-sm">Rată semănat (kg/ha)</label>
+							<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.seedRateKgPerHa` as const, { valueAsNumber: true })} />
+						</div>
 							<div>
 								<label className="block text-sm">Cover crops (ha)</label>
 								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.coverCropsHa` as const, { valueAsNumber: true })} />
