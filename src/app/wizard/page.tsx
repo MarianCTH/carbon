@@ -1,29 +1,13 @@
 "use client";
-import { useForm, type Resolver, FormProvider } from "react-hook-form";
-import ParcelList from "./ParcelList";
+import { useForm, type Resolver } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { defaultFactors, compareScenarios, type Scenario, type Tillage, type Parcel } from "@/lib/calc";
+import { defaultFactors, compareScenarios, type Scenario, type Tillage } from "@/lib/calc";
 import { BarChart } from "@/components/BarChart";
 import { useEffect, useRef, useState } from "react";
 import { load, save } from "@/lib/storage";
 import { useReactToPrint } from "react-to-print";
-
-const parcelSchema = z.object({
-  name: z.string().min(1, 'Nume parcelă obligatoriu'),
-  areaHa: z.coerce.number().min(0),
-  tillage: z.enum(["plough","min_till","no_till"]).default("plough"),
-  fertilizerN_Kg: z.coerce.number().min(0).default(0),
-  fertilizerP2O5_Kg: z.coerce.number().min(0).optional(),
-  fertilizerK2O_Kg: z.coerce.number().min(0).optional(),
-  pesticidesKg: z.coerce.number().min(0).optional(),
-  coverCropsHa: z.coerce.number().min(0).default(0),
-  irrigationM3: z.coerce.number().min(0).optional(),
-  soilType: z.string().optional(),
-  previousUse: z.string().optional(),
-  importSharePct: z.coerce.number().min(0).max(100).optional(),
-});
 
 const schema = z.object({
   name: z.string().min(2),
@@ -41,7 +25,6 @@ const schema = z.object({
   project_greenEnergy_pct: z.coerce.number().min(0).max(100).default(10),
   project_tillage: z.enum(["plough","min_till","no_till"]).default("no_till"),
   project_coverCropsHa: z.coerce.number().min(0).default(0),
-  parcels: z.array(parcelSchema).default([]),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -65,10 +48,6 @@ export default function WizardPage() {
       project_greenEnergy_pct: 10,
       project_tillage: "no_till",
       project_coverCropsHa: 50,
-      parcels: [
-        { name: "Parcela 1", areaHa: 50, tillage: "plough", fertilizerN_Kg: 8000, coverCropsHa: 0 },
-        { name: "Parcela 2", areaHa: 50, tillage: "plough", fertilizerN_Kg: 7000, coverCropsHa: 0 },
-      ],
     }),
   });
 
@@ -77,8 +56,6 @@ export default function WizardPage() {
   useEffect(() => {
     save("econos-demo-form", values);
   }, [values]);
-
-  const methods = useForm<FormValues>({ resolver: zodResolver(schema) as Resolver<FormValues> });
 
   const [result, setResult] = useState<null | ReturnType<typeof compareScenarios>>(null);
   const [factors, setFactors] = useState(defaultFactors);
@@ -96,24 +73,9 @@ export default function WizardPage() {
       },
       agri: { fertilizerN_Kg: v.fertilizerN_Kg },
       land: { tillage: v.tillage as Tillage, coverCropsHa: v.coverCropsHa },
-      parcels: v.parcels as Parcel[],
       factors,
       pricePerTonneEUR: v.pricePerTonneEUR,
     };
-
-    // Build project parcels by applying reductions uniformly
-    const totalArea = (v.parcels?.reduce((s,p)=>s + (p.areaHa||0), 0)) || 0;
-    const reducedParcels: Parcel[] = (v.parcels || []).map(p => ({
-      ...p,
-      tillage: v.project_tillage as Tillage,
-      fertilizerN_Kg: p.fertilizerN_Kg * (1 - v.project_reductionN_pct / 100),
-    }));
-    if (totalArea > 0) {
-      // Distribute target cover crops ha proportionally by area
-      reducedParcels.forEach(p => {
-        p.coverCropsHa = (v.project_coverCropsHa * (p.areaHa / totalArea));
-      });
-    }
 
     const project: Scenario = {
       org: baseline.org,
@@ -128,7 +90,6 @@ export default function WizardPage() {
       },
       agri: { fertilizerN_Kg: v.fertilizerN_Kg * (1 - v.project_reductionN_pct / 100) },
       land: { tillage: v.project_tillage as Tillage, coverCropsHa: v.project_coverCropsHa },
-      parcels: reducedParcels,
       factors,
       pricePerTonneEUR: v.pricePerTonneEUR,
     };
@@ -144,7 +105,6 @@ export default function WizardPage() {
     <div className="mx-auto max-w-5xl p-6">
       <h2 className="text-2xl font-semibold text-emerald-800">Calculator emisii – demo</h2>
 
-      <FormProvider {...methods}>
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 card border border-color rounded-xl p-5 shadow">
         <div className="md:col-span-2">
           <label className="block text-sm font-medium">Denumire</label>
@@ -226,11 +186,8 @@ export default function WizardPage() {
           <button type="submit" className="rounded bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700">Calculează</button>
           <Link href="/" className="ml-3 text-emerald-700 hover:underline">Înapoi</Link>
         </div>
-        <div className="md:col-span-2">
-          <ParcelList />
-        </div>
+        
       </form>
-      </FormProvider>
 
       {r && (
         <div ref={printRef} className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4 card border border-color rounded-xl p-5 shadow">

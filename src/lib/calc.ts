@@ -31,18 +31,23 @@ export interface Parcel {
   areaHa: number;
   tillage: Tillage;
   fertilizerN_Kg: number;
+  fertilizerN_Type?: string; // tip îngrășământ azotos (ex. uree)
   fertilizerP2O5_Kg?: number;
+  fertilizerP_Type?: string; // tip fosfați
   fertilizerK2O_Kg?: number;
-  pesticidesKg?: number;
+  fertilizerK_Type?: string; // tip potasiu
   pesticideType?: string; // erbicid/fungicid/insecticid etc.
   pesticideDosePerHa?: number; // kg sau L per ha
   pesticideApplicationsPerSeason?: number; // frecvență (număr tratamente)
   seedType?: string; // semințe/material săditor
-  seedRateKgPerHa?: number; // densitate semănat (kg/ha)
   coverCropsHa?: number;
   irrigationM3?: number;
+  drainage?: boolean;
+  agroforestry?: boolean;
   soilType?: string;
   previousUse?: string;
+  erosionDegradationNotes?: string;
+  soilFertilityNotes?: string; // analize sol / observații
   importSharePct?: number; // 0..100 for inputs, informational in MVP
 }
 

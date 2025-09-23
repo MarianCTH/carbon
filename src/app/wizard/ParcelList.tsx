@@ -14,7 +14,7 @@ export default function ParcelList() {
 			<div className="mt-4 space-y-4">
 				{fields.map((f, idx) => (
 					<div key={f.id} className="border border-color rounded-lg p-4">
-						<div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+					<div className="grid grid-cols-1 md:grid-cols-4 gap-3">
 							<div>
 								<label className="block text-sm">Nume parcelă</label>
 								<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.name` as const)} />
@@ -31,22 +31,31 @@ export default function ParcelList() {
 									<option value="no_till">No-till</option>
 								</select>
 							</div>
-							<div>
-								<label className="block text-sm">Îngrășăminte N (kg)</label>
-								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.fertilizerN_Kg` as const, { valueAsNumber: true })} />
-							</div>
-							<div>
-								<label className="block text-sm">P2O5 (kg)</label>
-								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.fertilizerP2O5_Kg` as const, { valueAsNumber: true })} />
-							</div>
-							<div>
-								<label className="block text-sm">K2O (kg)</label>
-								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.fertilizerK2O_Kg` as const, { valueAsNumber: true })} />
-							</div>
-							<div>
-							<label className="block text-sm">Pesticide (kg)</label>
-							<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.pesticidesKg` as const, { valueAsNumber: true })} />
-							</div>
+						<div>
+							<label className="block text-sm">Îngrășăminte N (kg)</label>
+							<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.fertilizerN_Kg` as const, { valueAsNumber: true })} />
+						</div>
+						<div>
+							<label className="block text-sm">Tip îngrășământ N</label>
+							<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.fertilizerN_Type` as const)} />
+						</div>
+						<div>
+							<label className="block text-sm">P2O5 (kg)</label>
+							<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.fertilizerP2O5_Kg` as const, { valueAsNumber: true })} />
+						</div>
+						<div>
+							<label className="block text-sm">Tip fosfați</label>
+							<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.fertilizerP_Type` as const)} />
+						</div>
+						<div>
+							<label className="block text-sm">K2O (kg)</label>
+							<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.fertilizerK2O_Kg` as const, { valueAsNumber: true })} />
+						</div>
+						<div>
+							<label className="block text-sm">Tip potasiu</label>
+							<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.fertilizerK_Type` as const)} />
+						</div>
+					{/* Pesticide totalele nu sunt cerute explicit; colectăm tip, doză/ha, frecvență */}
 						<div>
 							<label className="block text-sm">Tip pesticid</label>
 							<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.pesticideType` as const)} />
@@ -63,10 +72,7 @@ export default function ParcelList() {
 							<label className="block text-sm">Tip sămânță/material</label>
 							<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.seedType` as const)} />
 						</div>
-						<div>
-							<label className="block text-sm">Rată semănat (kg/ha)</label>
-							<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.seedRateKgPerHa` as const, { valueAsNumber: true })} />
-						</div>
+						{/* Rata de semănat poate varia; o putem reintroduce dacă e cerută */}
 							<div>
 								<label className="block text-sm">Cover crops (ha)</label>
 								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.coverCropsHa` as const, { valueAsNumber: true })} />
@@ -75,6 +81,14 @@ export default function ParcelList() {
 								<label className="block text-sm">Irigare (m³)</label>
 								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.irrigationM3` as const, { valueAsNumber: true })} />
 							</div>
+						<div>
+							<label className="block text-sm">Drenaj</label>
+							<input type="checkbox" className="mt-2" {...register(`parcels.${idx}.drainage` as const)} />
+						</div>
+						<div>
+							<label className="block text-sm">Agroforestry</label>
+							<input type="checkbox" className="mt-2" {...register(`parcels.${idx}.agroforestry` as const)} />
+						</div>
 							<div>
 								<label className="block text-sm">Tip sol</label>
 								<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.soilType` as const)} />
@@ -83,10 +97,21 @@ export default function ParcelList() {
 								<label className="block text-sm">Utilizare precedentă</label>
 								<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.previousUse` as const)} />
 							</div>
+						<div className="md:col-span-2">
+							<label className="block text-sm">Eroziune / degradare (note)</label>
+							<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.erosionDegradationNotes` as const)} />
+						</div>
+						<div className="md:col-span-2">
+							<label className="block text-sm">Fertilitatea solului (analize/observații)</label>
+							<input className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.soilFertilityNotes` as const)} />
+						</div>
 							<div>
 								<label className="block text-sm">% import inputuri</label>
 								<input type="number" className="mt-1 w-full rounded border p-2" {...register(`parcels.${idx}.importSharePct` as const, { valueAsNumber: true })} />
 							</div>
+					<div className="md:col-span-4 text-xs text-slate-500">
+						Nota: colectăm exact câmpurile cerute la pct. 3 și 4, pe fiecare parcelă.
+					</div>
 						</div>
 						<div className="mt-3 flex justify-end">
 							<button type="button" onClick={() => remove(idx)} className="text-sm text-red-600 hover:underline">Șterge</button>
