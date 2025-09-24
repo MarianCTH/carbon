@@ -333,13 +333,6 @@ export default function WizardPage() {
       },
       // 7. Factori de emisie (emission factors)
       factors,
-      emissionFactors: {
-        localized: v.emissionFactorsLocalized,
-        generic: v.emissionFactorsGeneric,
-        fuelFactors: v.fuelEmissionFactors,
-        energyFactors: v.energyEmissionFactors,
-        inputFactors: v.inputEmissionFactors,
-      },
       // 8. Date despre producție / output
       production: {
         quantities: {
