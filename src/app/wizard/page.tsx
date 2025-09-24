@@ -555,7 +555,7 @@ export default function WizardPage() {
 
           {/* Identificarea "hotspoturilor" de emisii */}
           <div className="card border border-color rounded-xl p-5 shadow">
-            <h2 className="text-xl font-semibold mb-4">Identificarea "hotspoturilor" de emisii</h2>
+            <h2 className="text-xl font-semibold mb-4">Identificarea &quot;hotspoturilor&quot; de emisii</h2>
             <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
               <div className="rounded border p-4">
                 <div className="text-sm text-gray-500">Energie (tCO2e)</div>
