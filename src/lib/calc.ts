@@ -2,125 +2,269 @@ export type FuelType = 'diesel' | 'gasoline' | 'lpg' | 'natural_gas' | 'biomass'
 
 export type Tillage = 'plough' | 'min_till' | 'no_till';
 
+// 1. Date de bază despre organizație/firma
 export interface Organization {
-  name: string;
-  country: string;
-  areaHa: number;
+  name: string; // Denumire
+  location: string; // Locație
+  activityDomain: string; // Domeniu de activitate (agricultură, procesare, logistică etc.)
+  cultivatedAreaHa: number; // Suprafață agricolă cultivată / operată
+  cropTypes: string; // Tipuri de culturi / producție agricolă
+  animalCount?: number; // Număr de animale (dacă activitatea implică zootehnie)
+  infrastructure: string; // Infrastructură fizică utilizată (ferme, silozuri, utilaje mari etc.)
 }
 
+// 2. Consum de energie (electricitate, combustibili)
 export interface EnergyInputs {
-  electricityKWh: number;
-  renewableSharePct?: number; // 0..100
-  fuels: Array<{ type: FuelType; amount: number; unit: 'L' | 'kg' }>;
+  electricityKWh: number; // Facturi la curent electric pentru ferme, clădiri, spații de birouri etc.
+  renewableSharePct?: number; // Surse de energie regenerabilă și proporția acestora (0..100)
+  fuels: Array<{ type: FuelType; amount: number; unit: 'L' | 'kg' }>; // Tipuri de combustibili folosiți (motorină, benzină, GPL, gaz, biomasa etc.), volume/consum anual
 }
+
 
 export interface AgriInputs {
-  fertilizerN_Kg: number; // kg N/an
-  fertilizerP2O5_Kg?: number;
-  fertilizerK2O_Kg?: number;
+  // 3. Utilizarea inputurilor agricole
+  // o Cantități și tipuri de îngrășăminte folosite (nitrogen, fosfați, potasiu etc.)
+  fertilizerN_Kg: number; // Cantitate Azot (N) - kg/an
+  fertilizerN_Type?: string; // Tip îngrășământ Azot
+  fertilizerP2O5_Kg?: number; // Cantitate Fosfor (P2O5) - kg/an
+  fertilizerP_Type?: string; // Tip îngrășământ Fosfor
+  fertilizerK2O_Kg?: number; // Cantitate Potasiu (K2O) - kg/an
+  fertilizerK_Type?: string; // Tip îngrășământ Potasiu
+  // o Pesticide, erbicide, fungicide – tipuri, doze, frecvență
+  pesticideType?: string; // Tip pesticid (ex: erbicid, fungicid)
+  pesticideDosePerHa?: number; // Doză per hectar (kg sau L)
+  pesticideApplicationsPerSeason?: number; // Frecvență (aplicări/sezon)
+  // o Semănături, semințe, material săditor
+  seedType?: string; // Tip semințe/material săditor
+  // o Proporția inputurilor importate vs locale (transport, emisie asociată)
+  importSharePct?: number; // Proporția inputurilor importate (%) - 0..100
 }
 
 export interface LandManagement {
-  tillage: Tillage;
-  coverCropsHa?: number;
-  irrigationM3?: number;
+  // 4. Managementul terenului și solului
+  // o Tipul de sol, utilizare precedentă (rotatie, monoculturi, teren necultivat)
+  soilType?: string; // Tipul de sol
+  previousUse?: string; // Utilizare precedentă (rotație, monoculturi, teren necultivat)
+  // o Practici agricole: irigare, drenaj, arături / lucrare minimă a solului, agroforestry, acoperire vegetală / culturi intermediare
+  irrigationM3?: number; // Irigare (m³/an)
+  drainage?: boolean; // Drenaj
+  tillage: Tillage; // Arături / lucrare minimă a solului
+  agroforestry?: boolean; // Agroforestry
+  coverCropsHa?: number; // Acoperire vegetală / culturi intermediare (ha)
+  // o Eroziune, degradare, fertilitatea solului (analize de sol) dacă sunt disponibile
+  erosionDegradationNotes?: string; // Eroziune, degradare (note)
+  soilFertilityNotes?: string; // Fertilitatea solului (analize de sol)
 }
 
-export interface Parcel {
-  name: string;
-  areaHa: number;
-  tillage: Tillage;
-  fertilizerN_Kg: number;
-  fertilizerN_Type?: string; // tip îngrășământ azotos (ex. uree)
-  fertilizerP2O5_Kg?: number;
-  fertilizerP_Type?: string; // tip fosfați
-  fertilizerK2O_Kg?: number;
-  fertilizerK_Type?: string; // tip potasiu
-  pesticideType?: string; // erbicid/fungicid/insecticid etc.
-  pesticideDosePerHa?: number; // kg sau L per ha
-  pesticideApplicationsPerSeason?: number; // frecvență (număr tratamente)
-  seedType?: string; // semințe/material săditor
-  coverCropsHa?: number;
-  irrigationM3?: number;
-  drainage?: boolean;
-  agroforestry?: boolean;
-  soilType?: string;
-  previousUse?: string;
-  erosionDegradationNotes?: string;
-  soilFertilityNotes?: string; // analize sol / observații
-  importSharePct?: number; // 0..100 for inputs, informational in MVP
+
+// 5. Transporte și lanț de aprovizionare
+export interface TransportSupplyChain {
+  internalTransport: {
+    distances: number; // Transporturi interne: distanțe
+    vehicleType: string; // tip de vehicule
+    frequency: string; // frecvență
+  };
+  inputTransport: {
+    fuelTransport: string; // Transporturile de inputuri (combustibili)
+    seedTransport: string; // semințe
+    chemicalInputsTransport: string; // inputuri chimice
+  };
+  exportCollection: {
+    productionExport: string; // exporturile/colectările producției
+  };
+  storageProcessing: {
+    storage: string; // Depozitare
+    processing: string; // procesare
+    packaging: string; // ambalare
+    equipment: string; // utilaje
+    energyConsumed: number; // energie consumată
+  };
 }
 
+// 6. Emisii directe și indirecte
+export interface DirectIndirectEmissions {
+  directEmissions: {
+    onSiteEngines: string; // Emisii directe la fața locului (ex: motoarele utilajelor, generatoare, echipamente)
+  };
+  indirectEmissions: {
+    importedElectricity: string; // Emisii indirecte prin electricitate importată
+    heating: string; // încălzire etc.
+  };
+  fertilizerPesticideEmissions: {
+    fertilizerEmissions: string; // Emisii din fertilizanți
+    pesticideEmissions: string; // pesticid
+    lcaModels: string; // dacă platforma permite LCA și modele de emisie globale
+  };
+}
+
+// 7. Factori de emisie (emission factors)
 export interface EmissionFactors {
-  electricity_kgCO2e_per_kWh: number;
-  fuel_kgCO2e_per_L: Record<FuelType, number>;
-  n2o_kgCO2e_per_kgN: number; // IPCC Tier 1 conversion
-  irrigation_kgCO2e_per_m3?: number;
+  electricity_kgCO2e_per_kWh: number; // Factorii de emisie pentru electricitate
+  fuel_kgCO2e_per_L: Record<FuelType, number>; // pentru fiecare tip de combustibil
+  n2o_kgCO2e_per_kgN: number; // pentru inputuri chimice (IPCC Tier 1 conversion)
+  irrigation_kgCO2e_per_m3?: number; // pentru irigare
   soil_sequestration_tCO2e_per_ha?: number; // negative for sequestration
+  // Factorii de emisie ideal localizați (factor românesc / UE) sau generici recunoscuți (ex. IPCC, baze de date EU)
+}
+
+// 8. Date despre producție / output
+export interface ProductionOutput {
+  quantities: {
+    tonnage: number; // Cantități produse (tonaje)
+    volume: number; // volume
+  };
+  productionCalendar: {
+    annual: string; // Calendarul producției (anual)
+    seasons: string; // sezoane etc.
+  };
+  productionType: {
+    green: string; // Tipul de producție (verdele)
+    processing: string; // procesare
+    rawMaterial: string; // materie primă etc.
+  };
+  finishingDistribution: {
+    finishing: string; // Finisare
+    packaging: string; // ambalaj
+    distribution: string; // distribuție
+  };
+}
+
+// 9. Date financiare relevante
+export interface FinancialData {
+  inputCosts: {
+    energyCosts: number; // Costuri legate de energie
+    fuelCosts: number; // combustibili
+    fertilizerCosts: number; // fertilizanți etc.
+  };
+  salesPrices: {
+    sellingPrices: number; // Prețuri de vânzare
+    margins: number; // marje (pentru estimări de cost-beneficiu sau pentru scenarii de decarbonizare)
+  };
+  transitionCosts: {
+    technologyInvestments: number; // Costuri de tranziție (investiții în tehnologii)
+    greenEquipment: number; // echipamente verzi
+    modernization: number; // modernizare
+  };
+}
+
+// 10. Alte date auxiliare
+export interface AuxiliaryData {
+  irrigationClimate: {
+    irrigationCalendar: string; // Calendar/regimul de irigare
+    localClimate: string; // climă locală (temperaturi, precipitații) – pentru calcule legate de irigare și emisii din sol
+  };
+  wasteManagement: {
+    agriculturalWaste: string; // Practici pentru managementul deșeurilor agricole
+    residues: string; // reziduuri
+  };
+  personnelData: {
+    workingHours: number; // Date despre personal (ore de muncă)
+    personalTransport: string; // transport personal dacă există implicare în emisie de carbon – Scope 3
+  };
 }
 
 export interface Scenario {
+  // 1. Date de bază despre organizație/firma
   org: Organization;
+  // 2. Consum de energie (electricitate, combustibili)
   energy: EnergyInputs;
+  // 3. Utilizarea inputurilor agricole
   agri: AgriInputs;
+  // 4. Managementul terenului și solului
   land: LandManagement;
-  parcels?: Parcel[]; // optional parcel-level inputs; if present, overrides agri/land for N and cover crops aggregation
+  // 5. Transporte și lanț de aprovizionare
+  transport: TransportSupplyChain;
+  // 6. Emisii directe și indirecte
+  emissions: DirectIndirectEmissions;
+  // 7. Factori de emisie (emission factors)
   factors: EmissionFactors;
+  // 8. Date despre producție / output
+  production: ProductionOutput;
+  // 9. Date financiare relevante
+  financial: FinancialData;
+  // 10. Alte date auxiliare
+  auxiliary: AuxiliaryData;
+  // Preț per tonă CO2 pentru calculul certificatelor
   pricePerTonneEUR: number;
 }
 
 export interface EmissionsBreakdown {
-  scope1: number; // tCO2e
-  scope2: number; // tCO2e
-  scope3: number; // tCO2e (not used in MVP)
-  total: number; // tCO2e
+  // Amprenta de carbon (Carbon footprint)
+  scope1: number; // tCO2e - Emisii directe (combustibili, fertilizanți, irigare)
+  scope2: number; // tCO2e - Emisii indirecte (electricitate)
+  scope3: number; // tCO2e - Emisii indirecte (transport, inputuri importate)
+  total: number; // tCO2e - Emisii totale de gaze cu efect de seră (GHG)
+  
+  // Identificarea "hotspoturilor" de emisii
+  hotspots: {
+    energy: number; // tCO2e - energia (electricitate + combustibili)
+    inputs: number; // tCO2e - inputuri (fertilizanți, pesticide)
+    transport: number; // tCO2e - transport și lanț de aprovizionare
+    irrigation: number; // tCO2e - irigare
+    soil: number; // tCO2e - sechestrarea carbonului din sol (negativ)
+  };
+  
+  // Detalii pentru fiecare categorie
   details: Record<string, number>; // tCO2e per category
 }
 
 export function computeEmissions(s: Scenario): EmissionsBreakdown {
   const re = (s.energy.renewableSharePct ?? 0) / 100;
 
-  // Scope 2: electricity
+  // Scope 2: electricity (emisii indirecte)
   const scope2 = (s.energy.electricityKWh * (1 - re) * s.factors.electricity_kgCO2e_per_kWh) / 1000;
 
-  // Scope 1: fuels
+  // Scope 1: fuels (emisii directe - tillage affects fuel consumption)
   const fuelsKgCO2e = s.energy.fuels.reduce((sum, f) => {
     const ef = s.factors.fuel_kgCO2e_per_L[f.type] ?? 0;
-    const amountKg = f.unit === 'kg' ? f.amount : f.amount * ef; // here ef is already kgCO2e/L; convert later
-    const kgCO2e = f.unit === 'kg' ? amountKg : f.amount * ef; // keep semantics simple
+    const amountKg = f.unit === 'kg' ? f.amount : f.amount * ef;
+    const kgCO2e = f.unit === 'kg' ? amountKg : f.amount * ef;
     return sum + kgCO2e;
   }, 0);
   const scope1Fuels = fuelsKgCO2e / 1000;
 
-  // Scope 1: N2O from nitrogen fertilizer (aggregate parcels if provided)
-  const totalN_Kg = (s.parcels && s.parcels.length > 0)
-    ? s.parcels.reduce((sum, p) => sum + (p.fertilizerN_Kg || 0), 0)
-    : s.agri.fertilizerN_Kg;
-  const scope1N = (totalN_Kg * s.factors.n2o_kgCO2e_per_kgN) / 1000;
+  // Scope 1: N2O from nitrogen fertilizer (emisii directe din inputuri)
+  const scope1N = (s.agri.fertilizerN_Kg * s.factors.n2o_kgCO2e_per_kgN) / 1000;
 
-  // Optional irrigation electricity/diesel could be added; keep MVP simple
+  // Scope 1: irrigation emissions (emisii directe din irigare)
+  const irrigationEmissions = s.land.irrigationM3 
+    ? (s.land.irrigationM3 * (s.factors.irrigation_kgCO2e_per_m3 ?? 0)) / 1000
+    : 0;
 
-  // Soil sequestration from cover crops (aggregate parcels if provided)
-  const coverHa = (s.parcels && s.parcels.length > 0)
-    ? s.parcels.reduce((sum, p) => sum + (p.coverCropsHa || 0), 0)
-    : (s.land.coverCropsHa ?? 0);
-  const sequestrationT = coverHa * (s.factors.soil_sequestration_tCO2e_per_ha ?? 0);
+  // Soil sequestration from cover crops (sechestrarea carbonului din sol)
+  const sequestrationT = (s.land.coverCropsHa ?? 0) * (s.factors.soil_sequestration_tCO2e_per_ha ?? 0);
 
-  const scope1 = scope1Fuels + scope1N + Math.min(0, sequestrationT); // sequestration is negative in scope1 category
-  const scope3 = 0; // not used in MVP
+  // Scope 3: transport și inputuri importate (emisii indirecte)
+  const transportEmissions = s.transport.internalTransport.distances * 0.1; // estimare simplă
+  const importEmissions = (s.agri.importSharePct ?? 0) / 100 * (scope1N + irrigationEmissions) * 0.1; // 10% din emisiile inputurilor
+  const scope3 = transportEmissions + importEmissions;
 
+  const scope1 = scope1Fuels + scope1N + irrigationEmissions + Math.min(0, sequestrationT);
   const total = scope1 + scope2 + scope3;
+
+  // Identificarea "hotspoturilor" de emisii
+  const hotspots = {
+    energy: scope1Fuels + scope2, // energia (electricitate + combustibili)
+    inputs: scope1N, // inputuri (fertilizanți, pesticide)
+    transport: scope3, // transport și lanț de aprovizionare
+    irrigation: irrigationEmissions, // irigare
+    soil: Math.min(0, sequestrationT), // sechestrarea carbonului din sol (negativ)
+  };
 
   return {
     scope1,
     scope2,
     scope3,
     total,
+    hotspots,
     details: {
       fuels: scope1Fuels,
       fertilizerN2O: scope1N,
+      irrigation: irrigationEmissions,
       soilSequestration: Math.min(0, sequestrationT),
       electricity: scope2,
+      transport: transportEmissions,
+      importEmissions: importEmissions,
     },
   };
 }
